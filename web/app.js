@@ -8,24 +8,40 @@
   if (token) sessionStorage.setItem("ytd_t", token);
   const TOKEN = token || sessionStorage.getItem("ytd_t");
 
-  // [valor, etiqueta, subetiqueta]
+  // [valor, etiqueta legible]
   const QUALITIES = {
-    MP4: [["best", "Máx.", "la mejor"], ["1080", "1080", "Full HD"], ["720", "720", "HD"], ["480", "480", "SD"], ["360", "360", "ligero"]],
-    MP3: [["320", "320", "kbps"], ["256", "256", "kbps"], ["192", "192", "kbps"], ["128", "128", "kbps"]],
+    MP4: [["best", "Máxima disponible"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["360", "360p"]],
+    MP3: [["320", "320 kbps"], ["256", "256 kbps"], ["192", "192 kbps (recomendada)"], ["128", "128 kbps"]],
   };
   const qLabel = (fmt, q) => fmt === "MP3" ? `${q} kbps` : q === "best" ? "calidad máxima" : `${q}p`;
-
-  const ICONS = {
-    folder: '<svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg>',
-    play: '<svg viewBox="0 0 24 24"><path d="M7 4.5v15L19 12z"/></svg>',
-    save: '<svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>',
-    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-    stop: '<svg viewBox="0 0 24 24"><path d="M7.5 7.5h9v9h-9z" fill="currentColor"/></svg>',
-    retry: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg>',
+  const FMT_DESC = {
+    MP4: "Video con imagen y sonido",
+    MP3: "Solo audio, con portada y datos del artista",
   };
+
+  // Iconos de trazo fino al estilo Fluent System Icons
+  const svg = (d, extra = "") => `<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">${d}${extra}</svg>`;
+  const ICONS = {
+    cancel: svg('<path d="M5.5 5.5l9 9m0-9-9 9"/>'),
+    open: svg('<path d="M6.5 4.3v11.4a.6.6 0 0 0 .9.5l9-5.7a.6.6 0 0 0 0-1L7.4 3.8a.6.6 0 0 0-.9.5z"/>'),
+    folder: svg('<path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h3.4l1.8 1.8H16A1.5 1.5 0 0 1 17.5 7.8V14.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z"/>'),
+    save: svg('<path d="M10 3v10m0 0-4-4m4 4 4-4M4.5 16.5h11"/>'),
+    retry: svg('<path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M14.5 2.8v3.4h-3.4"/>'),
+    remove: svg('<path d="M4 5.5h12M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.7 10a1.5 1.5 0 0 0 1.5 1.4h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10"/>'),
+    video: svg('<rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.8v4.4l3.8-2.2z"/>'),
+    music: svg('<path d="M7.5 14.5V4.5l9-1.5v10"/><circle cx="5.5" cy="14.5" r="2"/><circle cx="14.5" cy="13" r="2"/>'),
+  };
+  // Iconos rellenos de InfoBar (círculo de color con glifo)
+  const BADGE = {
+    warn: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4.3v4.6" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.3" r=".9" fill="var(--card)"/></svg>',
+    error: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M5.6 5.6l4.8 4.8m0-4.8-4.8 4.8" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    info: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 7.2v4.4" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".9" fill="var(--card)"/></svg>',
+    success: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.8 8.2l2.2 2.2 4.2-4.4" fill="none" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+
   const STATUS = {
     queued: "En cola", downloading: "Descargando", processing: "Procesando",
-    done: "Listo", error: "Error", cancelled: "Cancelado",
+    done: "Completado", error: "Error", cancelled: "Cancelado",
   };
 
   const saved = JSON.parse(localStorage.getItem("ytd_settings") || "{}");
@@ -33,13 +49,14 @@
     mode: "web",
     fmt: saved.fmt === "MP3" ? "MP3" : "MP4",
     q: { MP4: saved.qMP4 || "best", MP3: saved.qMP3 || "192" },
+    playlist: !!saved.playlist,
     folder: saved.folder || "",
     jobs: [],
     lastInfoUrl: "",
     info: null,
   };
   const save = () => localStorage.setItem("ytd_settings", JSON.stringify({
-    fmt: state.fmt, qMP4: state.q.MP4, qMP3: state.q.MP3, folder: state.folder,
+    fmt: state.fmt, qMP4: state.q.MP4, qMP3: state.q.MP3, playlist: state.playlist, folder: state.folder,
   }));
 
   // ---------- API ----------
@@ -49,19 +66,20 @@
     if (body !== undefined) { opts.method = "POST"; opts.body = JSON.stringify(body); }
     const r = await fetch(path, opts);
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || `Error ${r.status}`);
+    if (!r.ok || data.error) throw new Error(data.error || `Error ${r.status}`);
     return data;
   }
   const native = () => window.pywebview && window.pywebview.api;
 
   // ---------- utilidades ----------
   let toastT;
-  function toast(msg, warn = false) {
+  function toast(msg, kind = "info") {
     const t = $("toast");
-    t.textContent = msg;
-    t.className = "toast show" + (warn ? " warn" : "");
+    $("toastIcon").innerHTML = BADGE[kind] || BADGE.info;
+    $("toastMsg").textContent = msg;
+    t.className = `notice ${kind} show`;
     clearTimeout(toastT);
-    toastT = setTimeout(() => (t.className = "toast" + (warn ? " warn" : "")), 3400);
+    toastT = setTimeout(() => t.classList.remove("show"), 4000);
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtDur = (s) => {
@@ -72,39 +90,52 @@
   };
   const fmtViews = (n) => !n ? "" : n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".0", "").replace(".", ",")} M de vistas`
     : n >= 1e3 ? `${Math.round(n / 1e3)} mil vistas` : `${n} vistas`;
-  const pad2 = (n) => String(n).padStart(2, "0");
+  // "2.30MiB/s" -> "2,3 MB/s"
+  const fmtSpeed = (s) => {
+    const m = /([\d.]+)\s*([KMG]?)i?B\/s/i.exec(s || "");
+    if (!m) return (s || "").trim();
+    const n = parseFloat(m[1]);
+    return `${(n >= 100 ? Math.round(n) : n.toFixed(1)).toString().replace(".", ",")} ${m[2].toUpperCase()}B/s`;
+  };
+  // "00:12" -> "0:12", "01:02:03" -> "1:02:03"
+  const fmtEta = (s) => {
+    s = (s || "").trim();
+    if (!/^\d+(:\d+)+$/.test(s)) return s;
+    const parts = s.split(":");
+    while (parts.length > 2 && +parts[0] === 0) parts.shift();
+    parts[0] = String(+parts[0]);
+    return parts.join(":");
+  };
 
   // ---------- formato y calidad ----------
+  const qSel = $("quality");
   function renderFormat() {
-    document.querySelectorAll(".fmt").forEach((b) => b.setAttribute("aria-checked", b.dataset.fmt === state.fmt));
-    $("chips").innerHTML = QUALITIES[state.fmt].map(([v, label, sub]) =>
-      `<button type="button" class="tick" role="radio" data-q="${v}" aria-checked="${state.q[state.fmt] === v}">${label}<small>${sub}</small></button>`
-    ).join("");
-    $("goTxt").textContent = `${state.fmt} · ${qLabel(state.fmt, state.q[state.fmt])}`;
-  }
-  document.querySelectorAll(".fmt").forEach((b) => b.addEventListener("click", () => {
-    state.fmt = b.dataset.fmt; save(); renderFormat();
-  }));
-  $("chips").addEventListener("click", (e) => {
-    const c = e.target.closest(".tick");
-    if (!c) return;
-    state.q[state.fmt] = c.dataset.q; save(); renderFormat();
-  });
-  // flechas dentro de los grupos de opciones
-  function arrowNav(group, sel, onPick) {
-    group.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-      const items = [...group.querySelectorAll(sel)];
-      const i = items.indexOf(document.activeElement);
-      if (i < 0) return;
-      e.preventDefault();
-      const next = items[(i + (e.key === "ArrowRight" ? 1 : -1) + items.length) % items.length];
-      onPick(next);
-      group.querySelector(`${sel}[aria-checked="true"]`)?.focus();
+    document.querySelectorAll(".seg").forEach((b) => {
+      const on = b.dataset.fmt === state.fmt;
+      b.setAttribute("aria-checked", on);
+      b.tabIndex = on ? 0 : -1;
     });
+    $("fmtDesc").textContent = FMT_DESC[state.fmt];
+    $("fmtIcon").outerHTML = (state.fmt === "MP3" ? ICONS.music : ICONS.video).replace('class="ic"', 'class="ic setting-icon" id="fmtIcon"');
+    qSel.innerHTML = QUALITIES[state.fmt].map(([v, label]) =>
+      `<option value="${v}"${state.q[state.fmt] === v ? " selected" : ""}>${label}</option>`).join("");
+    $("qDesc").textContent = state.fmt === "MP4"
+      ? "Si no está disponible, se usa la más cercana"
+      : "Tasa de bits del archivo de audio";
   }
-  arrowNav(document.querySelector(".formats"), ".fmt", (b) => { state.fmt = b.dataset.fmt; save(); renderFormat(); });
-  arrowNav($("chips"), ".tick", (b) => { state.q[state.fmt] = b.dataset.q; save(); renderFormat(); });
+  function pickFmt(f) { state.fmt = f; save(); renderFormat(); }
+  document.querySelectorAll(".seg").forEach((b) => b.addEventListener("click", () => pickFmt(b.dataset.fmt)));
+  document.querySelector(".segmented").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    pickFmt(state.fmt === "MP4" ? "MP3" : "MP4");
+    document.querySelector('.seg[aria-checked="true"]').focus();
+  });
+  qSel.addEventListener("change", () => { state.q[state.fmt] = qSel.value; save(); });
+
+  // ---------- lista de reproducción ----------
+  const pl = $("playlist");
+  function renderPlaylist() { $("plState").textContent = pl.checked ? "Activado" : "Desactivado"; }
 
   // ---------- enlace y vista previa ----------
   const COARSE = matchMedia("(pointer: coarse)").matches;
@@ -112,25 +143,22 @@
   const urlBar = $("urlBar");
   let infoTimer, infoSeq = 0;
 
-  function setPreview(st, { kicker = "", title = "", meta = "", thumb = "", dur = "" } = {}) {
+  function setPreview(st, opts = {}) {
     const p = $("preview");
     p.dataset.state = st;
-    $("pKick").textContent = kicker;
-    const t = $("pTitle");
-    if (st === "loading") t.innerHTML = '<span class="skel"></span><span class="skel"></span>';
-    else t.textContent = title;
-    $("pMeta").textContent = meta;
-    $("pDur").textContent = dur;
-    const img = $("pThumb");
-    img.classList.remove("on");
-    if (thumb) { img.onload = () => img.classList.add("on"); img.src = thumb; }
-    else { img.onload = null; img.removeAttribute("src"); }
+    if (st === "ready") {
+      $("pTitle").textContent = opts.title || "";
+      $("pTitle").title = opts.title || "";
+      $("pMeta").textContent = opts.meta || "";
+      const img = $("pThumb");
+      if (opts.thumb) img.src = opts.thumb; else img.removeAttribute("src");
+    } else if (st === "warn" || st === "error") {
+      $("pBar").className = `infobar ${st}`;
+      $("pBarIcon").innerHTML = BADGE[st];
+      $("pBarTitle").textContent = opts.title || "";
+      $("pBarMsg").textContent = opts.msg || "";
+    }
   }
-  const emptyPreview = () => setPreview("empty", {
-    kicker: "Sin enlace",
-    meta: COARSE && state.mode !== "desktop" ? "En la app de videos toca Compartir, luego Copiar enlace, y pégalo arriba."
-      : "Pega un enlace en el campo de arriba, o pulsa Ctrl+V en cualquier parte de la ventana.",
-  });
 
   const looksLikeUrl = (u) => /^https?:\/\/\S+\.\S+/.test(u);
 
@@ -139,13 +167,13 @@
     $("clear").hidden = !u;
     urlBar.classList.remove("bad");
     clearTimeout(infoTimer);
-    if (!u) { state.lastInfoUrl = ""; state.info = null; infoSeq++; emptyPreview(); return; }
+    if (!u) { state.lastInfoUrl = ""; state.info = null; infoSeq++; setPreview("none"); return; }
     if (!looksLikeUrl(u)) {
       state.lastInfoUrl = ""; state.info = null; infoSeq++;
-      setPreview("empty", { kicker: "Esperando un enlace completo", meta: "Debe empezar con https:// — por ejemplo, el que copias desde la barra de direcciones o con Compartir." });
+      setPreview("warn", { title: "El enlace no está completo", msg: "Debe empezar con https://." });
       return;
     }
-    const key = u + "|" + $("playlist").checked;
+    const key = u + "|" + pl.checked;
     if (key === state.lastInfoUrl) return;
     infoTimer = setTimeout(() => loadInfo(u, key), 350);
   }
@@ -153,25 +181,22 @@
   async function loadInfo(u, key) {
     state.lastInfoUrl = key;
     const seq = ++infoSeq;
-    setPreview("loading", { kicker: "Leyendo el enlace", meta: "" });
+    setPreview("loading");
     try {
-      const info = await api("/api/info", { url: u, playlist: $("playlist").checked });
+      const info = await api("/api/info", { url: u, playlist: pl.checked });
       if (seq !== infoSeq) return;
       state.info = info;
       if (info.type === "playlist") {
         setPreview("ready", {
-          kicker: `Lista · ${info.count} videos`,
           title: info.title,
-          meta: info.uploader || "",
+          meta: [`Lista de ${info.count} videos`, info.uploader].filter(Boolean).join(" · "),
           thumb: info.thumbnail,
         });
       } else {
         setPreview("ready", {
-          kicker: "Listo para descargar",
           title: info.title,
-          meta: [info.uploader, fmtViews(info.views)].filter(Boolean).join(" · "),
+          meta: [info.uploader, fmtDur(info.duration), fmtViews(info.views)].filter(Boolean).join(" · "),
           thumb: info.thumbnail,
-          dur: fmtDur(info.duration),
         });
       }
     } catch (e) {
@@ -179,7 +204,7 @@
       state.info = null;
       state.lastInfoUrl = "";
       urlBar.classList.add("bad");
-      setPreview("error", { kicker: "No se pudo leer", title: "Revisa el enlace", meta: e.message });
+      setPreview("error", { title: "No se pudo leer el enlace", msg: e.message.replace(/^(ERROR:\s*)?\[[^\]]+\]\s*[^:\s]+:\s*/, "") });
     }
   }
 
@@ -187,7 +212,7 @@
   urlInput.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && urlInput.value) { urlInput.value = ""; onUrlChange(); }
   });
-  $("playlist").addEventListener("change", onUrlChange);
+  pl.addEventListener("change", () => { state.playlist = pl.checked; save(); renderPlaylist(); onUrlChange(); });
   $("clear").addEventListener("click", () => { urlInput.value = ""; onUrlChange(); urlInput.focus(); });
   $("paste").addEventListener("click", async () => {
     let txt = "";
@@ -214,15 +239,15 @@
     const u = urlInput.value.trim();
     if (!u) {
       urlInput.focus();
-      urlBar.classList.remove("bad"); void urlBar.offsetWidth; urlBar.classList.add("bad");
-      toast("Primero pega un enlace", true);
+      urlBar.classList.add("bad");
+      toast("Pega un enlace primero", "warn");
       return;
     }
     go.disabled = true;
     try {
       const job = await api("/api/download", {
         url: u, fmt: state.fmt, quality: state.q[state.fmt],
-        playlist: $("playlist").checked, folder: state.folder,
+        playlist: pl.checked, folder: state.folder,
       });
       if (!job.title && state.info) job.title = state.info.title;
       if (!job.thumbnail && state.info) job.thumbnail = state.info.thumbnail;
@@ -233,7 +258,7 @@
       onUrlChange();
       poll();
     } catch (e) {
-      toast(e.message, true);
+      toast(e.message, "error");
     } finally {
       go.disabled = false;
     }
@@ -261,10 +286,10 @@
 
   function onDone(j) {
     if (state.mode === "web" && j.has_file) {
-      toast("Listo. Tu navegador está guardando el archivo.");
+      toast("Descarga completada", "success");
       triggerFile(j);
     } else {
-      toast(`Listo. ${j.fmt} guardado en la carpeta.`);
+      toast("Descarga completada", "success");
     }
   }
   function triggerFile(j) {
@@ -275,78 +300,95 @@
   }
 
   function statusLine(j) {
-    const parts = [`<span class="st">${STATUS[j.status] || esc(j.status)}</span>`];
+    const pct = Math.round((j.progress || 0) * 100);
+    const parts = [];
     if (j.status === "downloading") {
-      if (j.playlist && j.count) parts.push(`<span>${esc(j.index || 1)} de ${esc(j.count)}</span>`);
-      if (j.speed) parts.push(`<span>${esc(j.speed)}</span>`);
-      if (j.eta) parts.push(`<span>faltan ${esc(j.eta)}</span>`);
-      if (!j.speed && !j.eta && j.message) parts.push(`<span class="msg">${esc(j.message)}</span>`);
+      if (j.playlist && j.count) parts.push(`Video ${j.index || 1} de ${j.count}`);
+      if (pct > 0 || j.speed) parts.push(`${pct}%`);
+      if (j.speed) parts.push(fmtSpeed(j.speed));
+      if (j.eta) parts.push(`quedan ${fmtEta(j.eta)}`);
+      if (parts.length === 0) parts.push(j.message || STATUS.downloading + "…");
+      return parts.join(", ");
+    } else if (j.status === "processing") {
+      parts.push(j.message || "Procesando…");
+    } else if (j.status === "queued") {
+      parts.push(j.message || "En cola…");
     } else if (j.status === "done") {
-      parts.push(`<span>${esc(j.fmt)} · ${esc(qLabel(j.fmt, j.quality))}</span>`);
-      if (j.files && j.files.length > 1) parts.push(`<span>${j.files.length} archivos</span>`);
-      if (j.failed) parts.push(`<span class="msg">${esc(j.failed)} no se pudieron bajar</span>`);
-    } else if (j.status !== "cancelled" && j.message && j.message !== STATUS[j.status] && j.message.replace(/…$/, "") !== STATUS[j.status]) {
-      parts.push(`<span class="msg">${esc(j.message)}</span>`);
+      parts.push(STATUS.done, `${j.fmt}, ${qLabel(j.fmt, j.quality)}`);
+      if (j.files && j.files.length > 1) parts.push(`${j.files.length} archivos`);
+      if (j.failed) parts.push(`${j.failed} no se pudieron descargar`);
+    } else if (j.status === "cancelled") {
+      parts.push(STATUS.cancelled);
+    } else {
+      parts.push(j.message && j.message !== STATUS.error ? `Error: ${j.message}` : "Error");
     }
-    return parts.join("");
+    return parts.join(" · ");
   }
 
+  const iconBtn = (a, tip, icon) =>
+    `<button type="button" class="icon-btn" data-a="${a}" data-tip="${tip}" aria-label="${tip}">${icon}</button>`;
   function actions(j) {
-    if (ACTIVE.has(j.status)) return `<button type="button" class="act" data-a="cancel" title="Cancelar" aria-label="Cancelar">${ICONS.stop}</button>`;
+    if (ACTIVE.has(j.status)) return iconBtn("cancel", "Cancelar", ICONS.cancel);
+    let html = "";
     if (j.status === "done") {
-      let html = "";
       if (state.mode === "desktop") {
-        if (j.files && j.files.length === 1) html += `<button type="button" class="act primary" data-a="play" title="Abrir" aria-label="Abrir">${ICONS.play}</button>`;
-        html += `<button type="button" class="act" data-a="reveal" title="Mostrar en la carpeta" aria-label="Mostrar en la carpeta">${ICONS.folder}</button>`;
+        if (j.files && j.files.length === 1) html += iconBtn("play", "Abrir archivo", ICONS.open);
+        html += iconBtn("reveal", "Mostrar en la carpeta", ICONS.folder);
       } else if (j.has_file) {
-        html += `<button type="button" class="act primary" data-a="save" title="Guardar otra vez" aria-label="Guardar otra vez">${ICONS.save}</button>`;
+        html += iconBtn("save", "Guardar otra vez", ICONS.save);
       }
-      return html + `<button type="button" class="act" data-a="remove" title="Quitar de la lista" aria-label="Quitar de la lista">${ICONS.x}</button>`;
+    } else {
+      html += iconBtn("retry", "Reintentar", ICONS.retry);
     }
-    return `<button type="button" class="act" data-a="retry" title="Reintentar" aria-label="Reintentar">${ICONS.retry}</button>` +
-      `<button type="button" class="act" data-a="remove" title="Quitar de la lista" aria-label="Quitar de la lista">${ICONS.x}</button>`;
+    return html + iconBtn("remove", "Quitar de la lista", ICONS.remove);
   }
 
   function renderJobs() {
     const n = state.jobs.length;
-    $("dlCount").textContent = pad2(n);
+    const ul = $("jobs");
+    ul.hidden = n === 0;
     $("qEmpty").hidden = n > 0;
     $("clearDone").hidden = !state.jobs.some((j) => !ACTIVE.has(j.status));
-    const ol = $("jobs");
-    const existing = new Map([...ol.children].map((li) => [li.dataset.id, li]));
+    const existing = new Map([...ul.children].map((li) => [li.dataset.id, li]));
     state.jobs.forEach((j, i) => {
       let li = existing.get(j.id);
       if (!li) {
         li = document.createElement("li");
         li.dataset.id = j.id;
-        li.innerHTML = `<div class="job-thumb"><img alt=""><span class="badge"></span></div>
-          <div class="job-body"><div class="job-title"></div><div class="job-status"></div></div>
-          <div class="job-acts"><span class="job-pct"></span><span class="job-btns"></span></div>
-          <div class="job-bar" aria-hidden="true"><i></i></div>`;
+        li.innerHTML = `<div class="job-thumb"><img alt=""></div>
+          <div class="job-body"><div class="job-title"></div><div class="job-status secondary"></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+          <div class="job-acts"></div>`;
       }
       existing.delete(j.id);
-      if (ol.children[i] !== li) ol.insertBefore(li, ol.children[i] || null);
+      if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
       li.className = `job ${j.status}`;
+      const thumbBox = li.querySelector(".job-thumb");
       const thumb = j.thumbnail || j._thumb;
       const img = li.querySelector("img");
       if (thumb && img.getAttribute("src") !== thumb) img.src = thumb;
-      li.querySelector(".badge").textContent = j.fmt;
+      if (!thumb && !thumbBox.querySelector(".ic")) thumbBox.insertAdjacentHTML("beforeend", j.fmt === "MP3" ? ICONS.music : ICONS.video);
       const title = j.title || j._title || j.url;
       const tEl = li.querySelector(".job-title");
       if (tEl.textContent !== title) { tEl.textContent = title; tEl.title = title; }
       const st = statusLine(j);
-      if (li._st !== st) { li.querySelector(".job-status").innerHTML = st; li._st = st; }
+      const sEl = li.querySelector(".job-status");
+      if (sEl.textContent !== st) { sEl.textContent = st; sEl.title = st; }
+      const bar = li.querySelector(".bar");
       const pct = Math.round((j.progress || 0) * 100);
-      li.querySelector(".job-pct").innerHTML = j.status === "downloading" && (pct > 0 || j.speed) ? `${pct}<small>%</small>` : "";
-      li.querySelector(".job-bar i").style.width = `${j.status === "done" ? 100 : pct}%`;
+      bar.hidden = !ACTIVE.has(j.status);
+      const indet = j.status === "processing" || j.status === "queued" || (j.status === "downloading" && !pct);
+      bar.classList.toggle("indeterminate", indet);
+      bar.querySelector("i").style.width = indet ? "" : `${pct}%`;
+      if (indet) bar.removeAttribute("aria-valuenow"); else bar.setAttribute("aria-valuenow", pct);
       const acts = actions(j);
-      if (li._acts !== acts) { li.querySelector(".job-btns").innerHTML = acts; li._acts = acts; }
+      if (li._acts !== acts) { li.querySelector(".job-acts").innerHTML = acts; li._acts = acts; }
     });
     existing.forEach((li) => li.remove());
   }
 
   $("jobs").addEventListener("click", async (e) => {
-    const b = e.target.closest(".act");
+    const b = e.target.closest(".icon-btn");
     if (!b) return;
     const id = b.closest(".job").dataset.id;
     const j = state.jobs.find((x) => x.id === id);
@@ -360,7 +402,8 @@
       case "retry":
         state.jobs = state.jobs.filter((x) => x.id !== id);
         urlInput.value = j.url; state.fmt = j.fmt; state.q[j.fmt] = j.quality;
-        $("playlist").checked = !!j.playlist; renderFormat(); onUrlChange(); startDownload();
+        pl.checked = !!j.playlist; state.playlist = pl.checked; save();
+        renderFormat(); renderPlaylist(); onUrlChange(); startDownload();
         break;
     }
     renderJobs(); persistHistory();
@@ -394,14 +437,14 @@
 
   // ---------- inicio ----------
   async function init() {
+    pl.checked = state.playlist;
     renderFormat();
-    emptyPreview();
+    renderPlaylist();
+    setPreview("none");
     renderJobs();
     try {
       const cfg = await api("/api/config");
       state.mode = cfg.mode;
-      $("ver").textContent = "v" + cfg.version;
-      $("modeTag").textContent = cfg.mode === "desktop" ? "Escritorio" : "Web";
       if (cfg.mode === "desktop") {
         state.folder = state.folder || cfg.default_folder;
         $("folderRow").hidden = false;
@@ -409,15 +452,23 @@
         try { state.jobs = JSON.parse(localStorage.getItem("ytd_history") || "[]"); } catch { state.jobs = []; }
         renderJobs();
       } else if (cfg.max_playlist) {
-        $("plHint").textContent = `Hasta ${cfg.max_playlist} videos; llegan juntos en un .zip.`;
+        $("plHint").textContent = `Descargar hasta ${cfg.max_playlist} videos de la lista en un archivo .zip`;
       }
-      if (!urlInput.value.trim()) emptyPreview();
-      if (!cfg.ffmpeg) toast("Falta ffmpeg: MP3 no funcionará", true);
+      if (!cfg.ffmpeg) toast("No se encontró ffmpeg. No se puede convertir a MP3.", "warn");
     } catch (e) {
-      $("modeTag").textContent = "Sin conexión";
-      toast("No se pudo conectar con el servidor", true);
+      toast("No se pudo conectar con el servidor", "error");
     }
     if (!COARSE) urlInput.focus();
   }
+
+  // En la app de escritorio, los enlaces externos se abren en el navegador del sistema
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[target="_blank"]');
+    if (a && window.pywebview && window.pywebview.api && window.pywebview.api.open_url) {
+      e.preventDefault();
+      window.pywebview.api.open_url(a.href);
+    }
+  });
+
   init();
 })();

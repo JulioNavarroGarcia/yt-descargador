@@ -4,123 +4,137 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#efebe3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Guarda videos de YouTube como MP4 o su audio como MP3.">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Descarga videos como MP4 o su audio como MP3.">
 <title>YT Descargador</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.png">
-<link rel="preload" href="fonts/archivo-wdth.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="sheet">
+<main class="page">
 
-  <header class="mast">
-    <h1 class="word">YT<span>Descargador</span></h1>
-    <p class="meta mono"><span id="modeTag">—</span><span id="ver"></span></p>
-  </header>
-  <p class="lede">Guarda un video como <b>MP4</b> o solo su audio como <b>MP3</b>. Sirve con videos, Shorts y listas de reproducción.</p>
+  <h1 class="page-title">YT Descargador</h1>
 
-  <form class="form" id="form" autocomplete="off" novalidate>
+  <form id="form" autocomplete="off" novalidate>
 
-    <!-- 1 · Enlace -->
-    <section class="row" aria-labelledby="l-url">
-      <h2 class="rlabel" id="l-url"><span class="n mono">1</span>Enlace</h2>
-      <div class="rbody">
-        <div class="field" id="urlBar">
-          <input id="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false" aria-labelledby="l-url">
-          <button id="clear" class="field-x" type="button" title="Borrar enlace" aria-label="Borrar enlace" hidden>
-            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    <div class="card url-card">
+      <label class="field-label" for="url">Enlace del video o de la lista</label>
+      <div class="url-row">
+        <div class="textbox" id="urlBar">
+          <input id="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false">
+          <button id="clear" class="textbox-clear" type="button" title="Borrar" aria-label="Borrar enlace" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
           </button>
-          <button id="paste" class="field-btn" type="button">Pegar <kbd>Ctrl V</kbd></button>
         </div>
+        <button id="paste" class="btn" type="button">
+          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5h-1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-10a2 2 0 0 0-2-2h-1"/><rect x="7.5" y="2.5" width="5" height="2.5" rx="1"/></svg>
+          <span>Pegar</span>
+        </button>
+      </div>
 
-        <div class="card" id="preview" data-state="empty" aria-live="polite">
-          <div class="card-thumb">
-            <img id="pThumb" alt="">
-            <span class="card-dur mono" id="pDur"></span>
+      <div class="preview" id="preview" data-state="none" aria-live="polite">
+        <div class="preview-loading">
+          <span class="ring" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/></svg></span>
+          <span>Buscando…</span>
+        </div>
+        <div class="preview-ready">
+          <div class="thumb"><img id="pThumb" alt=""></div>
+          <div class="preview-text">
+            <p class="preview-title" id="pTitle"></p>
+            <p class="secondary" id="pMeta"></p>
           </div>
-          <div class="card-info">
-            <p class="card-kicker mono" id="pKick">Sin enlace</p>
-            <p class="card-title" id="pTitle"></p>
-            <p class="card-meta" id="pMeta"></p>
+        </div>
+        <div class="infobar" id="pBar" role="alert">
+          <span class="infobar-icon" id="pBarIcon" aria-hidden="true"></span>
+          <div class="infobar-text">
+            <b id="pBarTitle"></b>
+            <span id="pBarMsg"></span>
           </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 2 · Formato -->
-    <section class="row" aria-labelledby="l-fmt">
-      <h2 class="rlabel" id="l-fmt"><span class="n mono">2</span>Formato</h2>
-      <div class="rbody">
-        <div class="formats" role="radiogroup" aria-labelledby="l-fmt">
-          <button class="fmt" type="button" data-fmt="MP4" role="radio">
-            <span class="fmt-code">MP4</span>
-            <span class="fmt-txt"><b>Video</b>Se abre en cualquier reproductor</span>
-          </button>
-          <button class="fmt" type="button" data-fmt="MP3" role="radio">
-            <span class="fmt-code">MP3</span>
-            <span class="fmt-txt"><b>Solo audio</b>Con portada y datos del artista</span>
-          </button>
+    <h2 class="group-title">Opciones de descarga</h2>
+
+    <div class="settings">
+      <div class="setting">
+        <span id="fmtIcon"></span>
+        <div class="setting-text">
+          <span class="setting-title" id="l-fmt">Formato</span>
+          <span class="secondary" id="fmtDesc">Video con imagen y sonido</span>
+        </div>
+        <div class="segmented" role="radiogroup" aria-labelledby="l-fmt">
+          <button class="seg" type="button" role="radio" data-fmt="MP4">Video (MP4)</button>
+          <button class="seg" type="button" role="radio" data-fmt="MP3">Audio (MP3)</button>
         </div>
       </div>
-    </section>
 
-    <!-- 3 · Calidad -->
-    <section class="row" aria-labelledby="l-q">
-      <h2 class="rlabel" id="l-q"><span class="n mono">3</span>Calidad</h2>
-      <div class="rbody">
-        <div class="scale" id="chips" role="radiogroup" aria-labelledby="l-q"></div>
-        <label class="check">
-          <input type="checkbox" id="playlist">
-          <span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-          <span class="check-txt">Descargar la lista completa <small id="plHint">cuando el enlace es de una lista</small></span>
+      <div class="setting">
+        <svg class="ic setting-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h8m3 0h2M3.5 14h2m3 0h8"/><circle cx="13" cy="6" r="1.75"/><circle cx="7" cy="14" r="1.75"/></svg>
+        <div class="setting-text">
+          <label class="setting-title" for="quality">Calidad</label>
+          <span class="secondary" id="qDesc">Si no está disponible, se usa la más cercana</span>
+        </div>
+        <div class="combo">
+          <select id="quality"></select>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+
+      <div class="setting nowrap">
+        <svg class="ic setting-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h7"/><path d="M13.5 12.5v4l3-2z"/></svg>
+        <div class="setting-text">
+          <label class="setting-title" for="playlist">Lista de reproducción</label>
+          <span class="secondary" id="plHint">Descargar todos los videos de la lista</span>
+        </div>
+        <label class="toggle">
+          <span class="toggle-state" id="plState">Desactivado</span>
+          <input type="checkbox" id="playlist" role="switch">
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
         </label>
       </div>
-    </section>
 
-    <!-- Carpeta (solo escritorio) -->
-    <section class="row" id="folderRow" aria-labelledby="l-dir" hidden>
-      <h2 class="rlabel" id="l-dir"><span class="n mono">4</span>Guardar en</h2>
-      <div class="rbody">
-        <div class="folder">
-          <span class="folder-path mono" id="folderPath"></span>
-          <button class="tbtn" type="button" id="pickFolder">Cambiar</button>
-          <button class="tbtn" type="button" id="openFolder">Abrir</button>
+      <div class="setting" id="folderRow" hidden>
+        <svg class="ic setting-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h3.4l1.8 1.8H16A1.5 1.5 0 0 1 17.5 7.8V14.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>
+        <div class="setting-text">
+          <span class="setting-title">Carpeta de destino</span>
+          <span class="secondary path" id="folderPath"></span>
+        </div>
+        <div class="setting-actions">
+          <button class="btn" type="button" id="openFolder">Abrir</button>
+          <button class="btn" type="button" id="pickFolder">Cambiar</button>
         </div>
       </div>
-    </section>
+    </div>
 
-    <div class="go-row">
-      <button class="go" id="go" type="submit">
-        <span class="go-main">
-          <svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>
-          <span>Descargar</span>
-        </span>
-        <span class="go-spec mono" id="goTxt">MP4 · Máxima</span>
-        <kbd class="go-kbd">Enter</kbd>
+    <div class="submit-row">
+      <button class="btn accent" id="go" type="submit">
+        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4.5 16.5h11"/></svg>
+        <span>Descargar</span>
       </button>
     </div>
   </form>
 
-  <section class="queue" id="dlSec" aria-labelledby="l-queue">
-    <div class="queue-head">
-      <h2 id="l-queue">Descargas <span class="mono count" id="dlCount">0</span></h2>
-      <button class="link" type="button" id="clearDone" hidden>Limpiar terminadas</button>
+  <section class="downloads" aria-labelledby="l-dl">
+    <div class="downloads-head">
+      <h2 class="group-title" id="l-dl">Descargas</h2>
+      <button class="btn subtle" type="button" id="clearDone" hidden>Limpiar terminadas</button>
     </div>
-    <ol class="jobs" id="jobs"></ol>
-    <p class="queue-empty" id="qEmpty">Todavía no hay nada aquí. Cada descarga aparece en esta lista con su avance, y puedes lanzar varias a la vez.</p>
+    <ul class="card jobs" id="jobs" hidden></ul>
+    <p class="secondary empty" id="qEmpty">No hay descargas</p>
   </section>
 
-  <footer class="foot">
-    <p>Descarga solo contenido que tengas derecho a guardar.</p>
-    <p class="mono">Funciona con <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> y ffmpeg. Herramienta independiente, sin relación con YouTube.</p>
+  <footer class="foot secondary">
+    Desarrollado por <a href="https://bysofto.com" target="_blank" rel="noopener">bySofto</a>
   </footer>
-</div>
+</main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="notice" id="toast" role="status" aria-live="polite">
+  <span class="infobar-icon" id="toastIcon" aria-hidden="true"></span>
+  <span id="toastMsg"></span>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

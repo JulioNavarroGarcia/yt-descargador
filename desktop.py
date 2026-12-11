@@ -7,6 +7,7 @@ import secrets
 import subprocess
 import sys
 import threading
+import webbrowser
 from pathlib import Path
 
 import webview
@@ -66,6 +67,10 @@ class Api:
             subprocess.Popen(["explorer", "/select,", str(Path(path))])
         else:
             self.open_folder(str(Path(path).parent))
+
+    def open_url(self, url):
+        if str(url).startswith(("https://", "http://")):
+            webbrowser.open(url)
 
     def open_file(self, path):
         if Path(path).exists():
