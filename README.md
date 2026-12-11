@@ -1,6 +1,6 @@
 # YT Descargador
 
-Descarga videos de YouTube en **MP4** o música en **MP3** con una interfaz simple y moderna.
+Descarga videos de YouTube en **MP4** o música en **MP3** con una interfaz de cristal translúcido, inspirada en iOS.
 Funciona como **app de escritorio para Windows** (.exe) o como **página web**.
 
 Por dentro usa [yt-dlp](https://github.com/yt-dlp/yt-dlp) y [ffmpeg](https://ffmpeg.org/).
@@ -55,7 +55,12 @@ Variables opcionales: `PORT`, `YTD_MAX_PARALLEL` (descargas simultáneas, 2),
 | `core.py` | Motor de descargas (yt-dlp) compartido |
 | `server.py` | Servidor web (Flask) y API |
 | `desktop.py` | Ventana de escritorio (pywebview) |
-| `web/` | Interfaz: HTML, CSS y JS |
+| `web/` | Interfaz: `index.html`, `style.css`, `ui.js` (efectos), `app.js` (lógica) |
+| `web/vendor/`, `web/fonts/` | GSAP, Lenis y fuentes locales (funciona sin internet) |
+
+---
+
+Desarrollado por [bySofto](https://bysofto.com).
 
 ## Aviso legal
 
