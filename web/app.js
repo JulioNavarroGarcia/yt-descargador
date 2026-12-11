@@ -19,25 +19,28 @@
     MP3: "Solo audio, con portada y datos del artista",
   };
 
-  // Iconos de trazo fino al estilo Fluent System Icons
-  const svg = (d, extra = "") => `<svg class="ic" viewBox="0 0 20 20" aria-hidden="true">${d}${extra}</svg>`;
+  // Iconos Lucide (https://lucide.dev, licencia ISC), en línea para funcionar sin internet
+  const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const ICONS = {
-    cancel: svg('<path d="M5.5 5.5l9 9m0-9-9 9"/>'),
-    open: svg('<path d="M6.5 4.3v11.4a.6.6 0 0 0 .9.5l9-5.7a.6.6 0 0 0 0-1L7.4 3.8a.6.6 0 0 0-.9.5z"/>'),
-    folder: svg('<path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h3.4l1.8 1.8H16A1.5 1.5 0 0 1 17.5 7.8V14.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z"/>'),
-    save: svg('<path d="M10 3v10m0 0-4-4m4 4 4-4M4.5 16.5h11"/>'),
-    retry: svg('<path d="M16 10a6 6 0 1 1-1.8-4.3"/><path d="M14.5 2.8v3.4h-3.4"/>'),
-    remove: svg('<path d="M4 5.5h12M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M5.5 5.5l.7 10a1.5 1.5 0 0 0 1.5 1.4h4.6a1.5 1.5 0 0 0 1.5-1.4l.7-10"/>'),
-    video: svg('<rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.8v4.4l3.8-2.2z"/>'),
-    music: svg('<path d="M7.5 14.5V4.5l9-1.5v10"/><circle cx="5.5" cy="14.5" r="2"/><circle cx="14.5" cy="13" r="2"/>'),
+    cancel: svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+    open: svg('<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'),
+    folder: svg('<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>'),
+    save: svg('<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>'),
+    retry: svg('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'),
+    remove: svg('<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+    video: svg('<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>'),
+    music: svg('<path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/><circle cx="18" cy="16" r="3"/><circle cx="6" cy="19" r="3"/>'),
   };
-  // Iconos rellenos de InfoBar (círculo de color con glifo)
+  // Iconos de avisos (triángulo, círculo con !, info, círculo con check)
   const BADGE = {
-    warn: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 4.3v4.6" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.3" r=".9" fill="var(--card)"/></svg>',
-    error: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M5.6 5.6l4.8 4.8m0-4.8-4.8 4.8" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    info: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M8 7.2v4.4" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="4.8" r=".9" fill="var(--card)"/></svg>',
-    success: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.8 8.2l2.2 2.2 4.2-4.4" fill="none" stroke="var(--card)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    warn: svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+    error: svg('<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'),
+    info: svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+    success: svg('<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>'),
   };
+  // Capa visual (ui.js). Si no cargó, todo sigue funcionando sin efectos.
+  const UI = window.UI || {};
+  const ui = (fn, ...a) => { try { if (UI[fn]) UI[fn](...a); } catch (e) { console.warn(e); } };
 
   const STATUS = {
     queued: "En cola", downloading: "Descargando", processing: "Procesando",
@@ -77,7 +80,7 @@
     const t = $("toast");
     $("toastIcon").innerHTML = BADGE[kind] || BADGE.info;
     $("toastMsg").textContent = msg;
-    t.className = `notice ${kind} show`;
+    t.className = `notice glass ${kind} show`;
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.remove("show"), 4000);
   }
@@ -119,6 +122,8 @@
     $("fmtIcon").outerHTML = (state.fmt === "MP3" ? ICONS.music : ICONS.video).replace('class="ic"', 'class="ic setting-icon" id="fmtIcon"');
     qSel.innerHTML = QUALITIES[state.fmt].map(([v, label]) =>
       `<option value="${v}"${state.q[state.fmt] === v ? " selected" : ""}>${label}</option>`).join("");
+    ui("syncSelect", qSel);
+    ui("pill");
     $("qDesc").textContent = state.fmt === "MP4"
       ? "Si no está disponible, se usa la más cercana"
       : "Tasa de bits del archivo de audio";
@@ -152,13 +157,21 @@
       $("pMeta").textContent = opts.meta || "";
       const img = $("pThumb");
       if (opts.thumb) img.src = opts.thumb; else img.removeAttribute("src");
+      ui("previewIn", p.querySelector(".preview-ready"));
+      ui("ambient", opts.thumb || null);
     } else if (st === "warn" || st === "error") {
       $("pBar").className = `infobar ${st}`;
       $("pBarIcon").innerHTML = BADGE[st];
       $("pBarTitle").textContent = opts.title || "";
       $("pBarMsg").textContent = opts.msg || "";
     }
+    // Sin video en la vista previa: el fondo vuelve a la descarga en curso o al fondo propio
+    if (st !== "ready" && st !== "loading") ui("ambient", activeThumb());
   }
+  const activeThumb = () => {
+    const j = state.jobs.find((x) => ACTIVE.has(x.status) && (x.thumbnail || x._thumb));
+    return j ? (j.thumbnail || j._thumb) : null;
+  };
 
   const looksLikeUrl = (u) => /^https?:\/\/\S+\.\S+/.test(u);
 
@@ -305,8 +318,9 @@
     if (j.status === "downloading") {
       if (j.playlist && j.count) parts.push(`Video ${j.index || 1} de ${j.count}`);
       if (pct > 0 || j.speed) parts.push(`${pct}%`);
-      if (j.speed) parts.push(fmtSpeed(j.speed));
-      if (j.eta) parts.push(`quedan ${fmtEta(j.eta)}`);
+      const known = (v) => v && !/unknown/i.test(v);
+      if (known(j.speed)) parts.push(fmtSpeed(j.speed));
+      if (known(j.eta)) parts.push(`quedan ${fmtEta(j.eta)}`);
       if (parts.length === 0) parts.push(j.message || STATUS.downloading + "…");
       return parts.join(", ");
     } else if (j.status === "processing") {
@@ -352,17 +366,20 @@
     const existing = new Map([...ul.children].map((li) => [li.dataset.id, li]));
     state.jobs.forEach((j, i) => {
       let li = existing.get(j.id);
+      let fresh = false;
       if (!li) {
+        fresh = true;
         li = document.createElement("li");
         li.dataset.id = j.id;
         li.innerHTML = `<div class="job-thumb"><img alt=""></div>
           <div class="job-body"><div class="job-title"></div><div class="job-status secondary"></div>
-          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i></i></div></div>
           <div class="job-acts"></div>`;
       }
       existing.delete(j.id);
       if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
-      li.className = `job ${j.status}`;
+      li.className = `job glass ${j.status}`;
+      if (fresh) ui("enterJob", li);
       const thumbBox = li.querySelector(".job-thumb");
       const thumb = j.thumbnail || j._thumb;
       const img = li.querySelector("img");
@@ -379,7 +396,7 @@
       bar.hidden = !ACTIVE.has(j.status);
       const indet = j.status === "processing" || j.status === "queued" || (j.status === "downloading" && !pct);
       bar.classList.toggle("indeterminate", indet);
-      bar.querySelector("i").style.width = indet ? "" : `${pct}%`;
+      if (!bar.hidden) ui("bar", bar, indet ? null : pct);
       if (indet) bar.removeAttribute("aria-valuenow"); else bar.setAttribute("aria-valuenow", pct);
       const acts = actions(j);
       if (li._acts !== acts) { li.querySelector(".job-acts").innerHTML = acts; li._acts = acts; }
@@ -445,6 +462,8 @@
     try {
       const cfg = await api("/api/config");
       state.mode = cfg.mode;
+      ui("setMode", cfg.mode);
+      if (cfg.version) $("ver").textContent = `Versión ${cfg.version}`;
       if (cfg.mode === "desktop") {
         state.folder = state.folder || cfg.default_folder;
         $("folderRow").hidden = false;

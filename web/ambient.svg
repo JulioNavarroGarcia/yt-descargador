@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Fondo ambiental por defecto: "portada" abstracta de atardecer sobre el puerto.
+       Se muestra muy ampliada y difuminada, igual que las miniaturas de los videos. -->
+  <rect width="400" height="400" fill="#0b1c2c"/>
+  <rect y="0" width="400" height="170" fill="#123a4a"/>
+  <circle cx="300" cy="120" r="110" fill="#c76a35"/>
+  <circle cx="330" cy="90" r="55" fill="#eab06a"/>
+  <ellipse cx="90" cy="260" rx="150" ry="90" fill="#0e4d55"/>
+  <ellipse cx="230" cy="330" rx="170" ry="70" fill="#13283f"/>
+  <ellipse cx="60" cy="70" rx="90" ry="60" fill="#1d5b63"/>
+  <ellipse cx="360" cy="300" rx="80" ry="60" fill="#8a3f2b"/>
+  <ellipse cx="190" cy="190" rx="60" ry="30" fill="#d38a4c" opacity=".55"/>
+</svg>

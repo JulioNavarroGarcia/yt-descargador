@@ -2,139 +2,204 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Descarga videos como MP4 o su audio como MP3.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1620">
+<meta name="description" content="Pega un enlace de YouTube y guarda el video en MP4 o solo la música en MP3. También listas completas.">
 <title>YT Descargador</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.png">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main class="page">
+<body class="is-loading">
 
-  <h1 class="page-title">YT Descargador</h1>
+<!-- Fondo ambiental: la miniatura del video, ampliada y difuminada (como en Apple Music) -->
+<div class="ambient" id="ambient" aria-hidden="true"></div>
+<div class="ambient-veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
-  <form id="form" autocomplete="off" novalidate>
+<!-- Filtro de refracción para el cristal (solo Chromium / WebView2) -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="2" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 
-    <div class="card url-card">
-      <label class="field-label" for="url">Enlace del video o de la lista</label>
-      <div class="url-row">
-        <div class="textbox" id="urlBar">
-          <input id="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false">
-          <button id="clear" class="textbox-clear" type="button" title="Borrar" aria-label="Borrar enlace" hidden>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7-7 7"/></svg>
+<header class="topbar" id="topbar">
+  <div class="topbar-inner glass glass-bar">
+    <a class="brand" href="#top" aria-label="YT Descargador, ir al inicio">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 7v13m0 0-5.5-5.5M16 20l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="23.5" width="14" height="2.6" rx="1.3" fill="var(--accent)"/></svg>
+      </span>
+      <span class="brand-name">YT Descargador</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERRAMIENTA (hero) ================= -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <p class="eyebrow" data-intro>Video en MP4 · Música en MP3</p>
+      <h1 class="hero-title" id="heroTitle" data-split>Del enlace al archivo, <em>en un gesto.</em></h1>
+      <p class="hero-lead" data-intro>Pega un enlace de YouTube, elige si quieres el video o solo el audio, y descarga. También listas de reproducción completas.</p>
+      <ul class="hints" data-intro>
+        <li><span class="keys"><kbd>Ctrl</kbd><kbd>V</kbd></span> pega el enlace desde cualquier parte</li>
+        <li><span class="keys"><kbd>Enter</kbd></span> empieza la descarga</li>
+      </ul>
+    </div>
+
+    <div class="hero-tool">
+      <form id="form" class="tool glass glass-panel" autocomplete="off" novalidate data-intro>
+
+        <label class="sr-only" for="url">Enlace del video o de la lista</label>
+        <div class="urlbar glass-well" id="urlBar">
+          <svg class="ic urlbar-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/></svg>
+          <input id="url" type="url" inputmode="url" placeholder="Pega aquí el enlace del video o la lista" spellcheck="false">
+          <button id="clear" class="urlbar-clear" type="button" title="Borrar" aria-label="Borrar enlace" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+          <button id="paste" class="gbtn" type="button">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14h8"/><path d="M16 4h2a2 2 0 0 1 2 2v2.37"/><path d="m17 17 3-3-3-3"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+            <span>Pegar</span>
           </button>
         </div>
-        <button id="paste" class="btn" type="button">
-          <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5h-1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-10a2 2 0 0 0-2-2h-1"/><rect x="7.5" y="2.5" width="5" height="2.5" rx="1"/></svg>
-          <span>Pegar</span>
-        </button>
-      </div>
 
-      <div class="preview" id="preview" data-state="none" aria-live="polite">
-        <div class="preview-loading">
-          <span class="ring" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/></svg></span>
-          <span>Buscando…</span>
-        </div>
-        <div class="preview-ready">
-          <div class="thumb"><img id="pThumb" alt=""></div>
-          <div class="preview-text">
-            <p class="preview-title" id="pTitle"></p>
-            <p class="secondary" id="pMeta"></p>
+        <div class="preview" id="preview" data-state="none" aria-live="polite">
+          <div class="preview-none">
+            <span class="preview-ph" aria-hidden="true">
+              <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/></svg>
+            </span>
+            <p>Aquí verás la miniatura, el título y la duración antes de descargar.</p>
+          </div>
+          <div class="preview-loading">
+            <span class="sk sk-thumb"></span>
+            <span class="sk-lines"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></span>
+            <span class="sr-only">Buscando…</span>
+          </div>
+          <div class="preview-ready">
+            <div class="thumb"><img id="pThumb" alt=""></div>
+            <div class="preview-text">
+              <p class="preview-title" id="pTitle"></p>
+              <p class="preview-meta" id="pMeta"></p>
+            </div>
+          </div>
+          <div class="infobar" id="pBar" role="alert">
+            <span class="infobar-icon" id="pBarIcon" aria-hidden="true"></span>
+            <div class="infobar-text">
+              <b id="pBarTitle"></b>
+              <span id="pBarMsg"></span>
+            </div>
           </div>
         </div>
-        <div class="infobar" id="pBar" role="alert">
-          <span class="infobar-icon" id="pBarIcon" aria-hidden="true"></span>
-          <div class="infobar-text">
-            <b id="pBarTitle"></b>
-            <span id="pBarMsg"></span>
+
+        <div class="opts">
+          <div class="opt">
+            <span class="opt-ic"><span id="fmtIcon"></span></span>
+            <div class="opt-text">
+              <span class="opt-title" id="l-fmt">Formato</span>
+              <span class="opt-sub" id="fmtDesc">Video con imagen y sonido</span>
+            </div>
+            <div class="segmented glass-well" role="radiogroup" aria-labelledby="l-fmt">
+              <span class="seg-pill" aria-hidden="true"></span>
+              <button class="seg" type="button" role="radio" data-fmt="MP4">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>
+                <span>Video <small>MP4</small></span>
+              </button>
+              <button class="seg" type="button" role="radio" data-fmt="MP3">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>
+                <span>Audio <small>MP3</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="opt">
+            <span class="opt-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg></span>
+            <div class="opt-text">
+              <span class="opt-title" id="l-q">Calidad</span>
+              <span class="opt-sub" id="qDesc">Si no está disponible, se usa la más cercana</span>
+            </div>
+            <div class="pick" id="qPick">
+              <select id="quality" class="pick-native" tabindex="-1" aria-hidden="true"></select>
+              <button type="button" class="gbtn pick-btn" id="qBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="l-q qBtnLabel">
+                <span id="qBtnLabel"></span>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <ul class="pick-menu glass glass-menu" id="qMenu" role="listbox" aria-labelledby="l-q" tabindex="-1" hidden></ul>
+            </div>
+          </div>
+
+          <div class="opt">
+            <span class="opt-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3"/><path d="M10 12H3"/><path d="M10 19H3"/><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z"/></svg></span>
+            <div class="opt-text">
+              <label class="opt-title" for="playlist">Lista de reproducción</label>
+              <span class="opt-sub" id="plHint">Descargar todos los videos de la lista</span>
+            </div>
+            <label class="switch">
+              <span class="switch-state" id="plState">Desactivado</span>
+              <input type="checkbox" id="playlist" role="switch">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            </label>
+          </div>
+
+          <div class="opt opt-folder" id="folderRow" hidden>
+            <span class="opt-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+            <div class="opt-text">
+              <span class="opt-title">Carpeta de destino</span>
+              <span class="opt-sub path" id="folderPath"></span>
+            </div>
+            <div class="opt-actions">
+              <button class="gbtn" type="button" id="openFolder">Abrir</button>
+              <button class="gbtn" type="button" id="pickFolder">Cambiar</button>
+            </div>
           </div>
         </div>
-      </div>
+
+        <div class="go-wrap">
+          <button class="go" id="go" type="submit">
+            <span class="go-inner">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+              <span>Descargar</span>
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <section class="downloads" aria-labelledby="l-dl">
+        <div class="downloads-head">
+          <h2 id="l-dl">Descargas</h2>
+          <button class="gbtn gbtn-sm" type="button" id="clearDone" hidden>Limpiar terminadas</button>
+        </div>
+        <ul class="jobs" id="jobs" hidden></ul>
+        <p class="empty" id="qEmpty">No hay descargas todavía.</p>
+      </section>
     </div>
-
-    <h2 class="group-title">Opciones de descarga</h2>
-
-    <div class="settings">
-      <div class="setting">
-        <span id="fmtIcon"></span>
-        <div class="setting-text">
-          <span class="setting-title" id="l-fmt">Formato</span>
-          <span class="secondary" id="fmtDesc">Video con imagen y sonido</span>
-        </div>
-        <div class="segmented" role="radiogroup" aria-labelledby="l-fmt">
-          <button class="seg" type="button" role="radio" data-fmt="MP4">Video (MP4)</button>
-          <button class="seg" type="button" role="radio" data-fmt="MP3">Audio (MP3)</button>
-        </div>
-      </div>
-
-      <div class="setting">
-        <svg class="ic setting-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h8m3 0h2M3.5 14h2m3 0h8"/><circle cx="13" cy="6" r="1.75"/><circle cx="7" cy="14" r="1.75"/></svg>
-        <div class="setting-text">
-          <label class="setting-title" for="quality">Calidad</label>
-          <span class="secondary" id="qDesc">Si no está disponible, se usa la más cercana</span>
-        </div>
-        <div class="combo">
-          <select id="quality"></select>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-        </div>
-      </div>
-
-      <div class="setting nowrap">
-        <svg class="ic setting-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h7"/><path d="M13.5 12.5v4l3-2z"/></svg>
-        <div class="setting-text">
-          <label class="setting-title" for="playlist">Lista de reproducción</label>
-          <span class="secondary" id="plHint">Descargar todos los videos de la lista</span>
-        </div>
-        <label class="toggle">
-          <span class="toggle-state" id="plState">Desactivado</span>
-          <input type="checkbox" id="playlist" role="switch">
-          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-        </label>
-      </div>
-
-      <div class="setting" id="folderRow" hidden>
-        <svg class="ic setting-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6a1.5 1.5 0 0 1 1.5-1.5h3.4l1.8 1.8H16A1.5 1.5 0 0 1 17.5 7.8V14.5A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>
-        <div class="setting-text">
-          <span class="setting-title">Carpeta de destino</span>
-          <span class="secondary path" id="folderPath"></span>
-        </div>
-        <div class="setting-actions">
-          <button class="btn" type="button" id="openFolder">Abrir</button>
-          <button class="btn" type="button" id="pickFolder">Cambiar</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="submit-row">
-      <button class="btn accent" id="go" type="submit">
-        <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4.5 16.5h11"/></svg>
-        <span>Descargar</span>
-      </button>
-    </div>
-  </form>
-
-  <section class="downloads" aria-labelledby="l-dl">
-    <div class="downloads-head">
-      <h2 class="group-title" id="l-dl">Descargas</h2>
-      <button class="btn subtle" type="button" id="clearDone" hidden>Limpiar terminadas</button>
-    </div>
-    <ul class="card jobs" id="jobs" hidden></ul>
-    <p class="secondary empty" id="qEmpty">No hay descargas</p>
   </section>
 
-  <footer class="foot secondary">
-    Desarrollado por <a href="https://bysofto.com" target="_blank" rel="noopener">bySofto</a>
-  </footer>
 </main>
 
-<div class="notice" id="toast" role="status" aria-live="polite">
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-base">
+      <p>Desarrollado por <a class="by" href="https://bysofto.com" target="_blank" rel="noopener">bySofto <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a></p>
+      <p class="ver" id="ver"></p>
+    </div>
+  </div>
+</footer>
+
+<div class="notice glass" id="toast" role="status" aria-live="polite">
   <span class="infobar-icon" id="toastIcon" aria-hidden="true"></span>
   <span id="toastMsg"></span>
 </div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

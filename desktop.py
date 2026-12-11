@@ -87,7 +87,7 @@ def main():
     api = Api()
     window = webview.create_window(
         "YT Descargador", url, js_api=api, width=820, height=940,
-        min_size=(560, 700), background_color="#EFEBE3")
+        min_size=(560, 700), background_color="#0B1824")
     api._window = window
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     icon = resource_dir() / "icon.ico"
