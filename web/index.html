@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Descarga videos de YouTube en MP4 o música en MP3, gratis y sin anuncios.">
+<title>YT Descargador</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="gridlines"></div></div>
+
+<main class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></div>
+      <div class="brand-text"><b>YT Descargador</b><span id="modeTag" class="tag"></span></div>
+    </div>
+    <span class="ver" id="ver"></span>
+  </header>
+
+  <section class="hero">
+    <h1>Videos y música de YouTube, <span class="hl">en un clic.</span></h1>
+    <p>Pega el enlace, elige el formato y descarga. Sin anuncios, sin registro.</p>
+  </section>
+
+  <section class="panel">
+    <div class="url-bar" id="urlBar">
+      <svg class="url-ico" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <input id="url" type="url" placeholder="Pega aquí el enlace de YouTube" autocomplete="off" spellcheck="false">
+      <button id="clear" class="icon-btn" title="Borrar" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="paste" class="btn-soft"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v15h14V5h-2"/></svg>Pegar</button>
+    </div>
+
+    <div class="preview" id="preview" data-state="empty">
+      <div class="thumb">
+        <img id="pThumb" alt="">
+        <span class="dur" id="pDur"></span>
+        <div class="thumb-ph"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></div>
+      </div>
+      <div class="pinfo">
+        <div class="ptitle" id="pTitle">La vista previa aparecerá aquí</div>
+        <div class="pmeta" id="pMeta">Acepta videos, Shorts y listas de reproducción</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <div class="label">Formato</div>
+      <div class="formats" role="radiogroup">
+        <button class="fmt" data-fmt="MP4" role="radio">
+          <span class="fmt-ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></svg></span>
+          <span class="fmt-txt"><b>Video</b><small>MP4 · compatible con todo</small></span>
+          <span class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </button>
+        <button class="fmt" data-fmt="MP3" role="radio">
+          <span class="fmt-ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+          <span class="fmt-txt"><b>Audio</b><small>MP3 · con portada</small></span>
+          <span class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">Calidad</div>
+      <div class="chips" id="chips" role="radiogroup"></div>
+    </div>
+
+    <div class="opts">
+      <label class="switch">
+        <input type="checkbox" id="playlist">
+        <span class="track"><span class="knob"></span></span>
+        <span class="sw-txt">Descargar la lista completa <small id="plHint">si el enlace es de una playlist</small></span>
+      </label>
+    </div>
+
+    <div class="folder" id="folderRow" hidden>
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="folder-path" id="folderPath"></span>
+      <button class="btn-soft sm" id="pickFolder">Cambiar</button>
+      <button class="btn-soft sm" id="openFolder">Abrir</button>
+    </div>
+
+    <button class="cta" id="go">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+      <span id="goTxt">Descargar MP4</span>
+    </button>
+  </section>
+
+  <section class="downloads" id="dlSec" hidden>
+    <div class="sec-head">
+      <h2>Descargas <span class="count" id="dlCount"></span></h2>
+      <button class="link" id="clearDone">Limpiar terminadas</button>
+    </div>
+    <ul class="jobs" id="jobs"></ul>
+  </section>
+
+  <footer>
+    <span>Hecho con <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp</a> y ffmpeg.</span>
+    <span>Descarga solo contenido que tengas derecho a guardar.</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

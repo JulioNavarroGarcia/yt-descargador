@@ -1,0 +1,6 @@
+yt-dlp[default]
+flask
+waitress
+pywebview
+pyinstaller
+pillow
